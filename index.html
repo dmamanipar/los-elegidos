@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Los Elegidos · Curso Bíblico UPeU</title>
+  <meta name="description" content="Curso bíblico interactivo - Los Elegidos | UPeU Revival Week 2026" />
+
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E✦%3C/text%3E%3C/svg%3E" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700;900&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="styles.css" />
+
+  <!-- EmailJS SDK para envío de correos -->
+  <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
+</head>
+<body>
+
+  <div class="elegidos-app">
+
+    <!-- ============ PASO 1: Ingreso de DNI ============ -->
+    <div class="screen active" id="screen-welcome">
+      <div class="welcome-hero">
+        <div class="eyebrow">Curso Bíblico · UPeU</div>
+        <h1 class="main-title">LOS ELEGIDOS</h1>
+        <p class="subtitle">Un viaje de fe en 8 lecciones</p>
+
+        <div class="divider">✦</div>
+
+        <p class="welcome-description">
+          Dios te ha llamado por tu nombre para un propósito eterno.
+          Responde las preguntas basadas en las Sagradas Escrituras
+          y descubre dónde te ubicas entre <em>Los Elegidos</em>.
+        </p>
+
+        <div class="form-card">
+          <h3>✦ Ingresa tu DNI ✦</h3>
+          <div class="form-group">
+            <label for="inp-dni">DNI</label>
+            <input type="text" id="inp-dni" placeholder="Ej: 12345678" maxlength="12" autocomplete="off" inputmode="numeric" />
+            <div class="hint">Si es tu primera vez, crearemos tu cuenta.<br>Si ya jugaste antes, te pediremos tu PIN.</div>
+          </div>
+          <div style="text-align:center; margin-top:30px;">
+            <button class="btn btn-primary" id="btn-check-dni">
+              Continuar →
+            </button>
+          </div>
+          <div id="connection-status" class="connection-status">
+            <span class="dot"></span>
+            <span class="txt">Conectando con la base de datos...</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============ PASO 2a: Registro (primera vez) ============ -->
+    <div class="screen" id="screen-register">
+      <div class="welcome-hero">
+        <div class="eyebrow">Registro · Usuario nuevo</div>
+        <h1 class="small-title">Crea tu cuenta</h1>
+
+        <div class="divider">✦</div>
+
+        <p class="welcome-description">
+          Es tu primera vez aquí. Completa tu registro para comenzar.
+        </p>
+
+        <div class="form-card">
+          <div class="dni-recap">
+            <span class="label">DNI</span>
+            <span class="value" id="register-dni-display">—</span>
+          </div>
+
+          <div class="form-group">
+            <label for="inp-nombre">Nombre Completo</label>
+            <input type="text" id="inp-nombre" placeholder="Ej: Juan Pérez García" autocomplete="off" />
+            <div class="hint">Tal como aparece en tu documento</div>
+          </div>
+
+          <div class="form-group">
+            <label for="inp-email">Correo electrónico</label>
+            <input type="email" id="inp-email" placeholder="ejemplo@correo.com" autocomplete="off" />
+            <div class="hint">Lo usaremos si olvidas tu PIN (se enviará un PIN nuevo)</div>
+          </div>
+
+          <div class="form-group">
+            <label for="inp-pin">Crea tu PIN (4 dígitos)</label>
+            <input type="password" id="inp-pin" placeholder="• • • •" maxlength="4" autocomplete="off" inputmode="numeric" class="pin-input" />
+            <div class="hint">Lo usarás para volver a ingresar. No lo olvides.</div>
+          </div>
+
+          <div class="form-group">
+            <label for="inp-pin-confirm">Confirma tu PIN</label>
+            <input type="password" id="inp-pin-confirm" placeholder="• • • •" maxlength="4" autocomplete="off" inputmode="numeric" class="pin-input" />
+          </div>
+
+          <div class="btn-duo">
+            <button class="btn btn-ghost" id="btn-back-register">← Atrás</button>
+            <button class="btn btn-primary" id="btn-register">
+              Crear cuenta →
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============ PASO 2b: Login con PIN (usuario existente) ============ -->
+    <div class="screen" id="screen-login">
+      <div class="welcome-hero">
+        <div class="eyebrow">Bienvenido de vuelta</div>
+        <h1 class="small-title">Hola, <span id="login-name">—</span></h1>
+
+        <div class="divider">✦</div>
+
+        <p class="welcome-description">
+          Ingresa tu PIN para continuar donde lo dejaste.
+        </p>
+
+        <div class="form-card">
+          <div class="dni-recap">
+            <span class="label">DNI</span>
+            <span class="value" id="login-dni-display">—</span>
+          </div>
+
+          <div class="form-group">
+            <label for="inp-pin-login">Tu PIN (4 dígitos)</label>
+            <input type="password" id="inp-pin-login" placeholder="• • • •" maxlength="4" autocomplete="off" inputmode="numeric" class="pin-input" />
+            <div class="hint" id="pin-attempts-hint">Ingresa el PIN que creaste al registrarte</div>
+          </div>
+
+          <div style="text-align: center; margin: 15px 0;">
+            <button type="button" class="btn-link" id="btn-forgot-pin">
+              ¿Olvidaste tu PIN?
+            </button>
+          </div>
+
+          <div class="btn-duo">
+            <button class="btn btn-ghost" id="btn-back-login">← Cambiar DNI</button>
+            <button class="btn btn-primary" id="btn-login">
+              Ingresar →
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============ RECUPERAR PIN ============ -->
+    <div class="screen" id="screen-recover">
+      <div class="welcome-hero">
+        <div class="eyebrow">Recuperación de PIN</div>
+        <h1 class="small-title">Recupera tu acceso</h1>
+
+        <div class="divider">✦</div>
+
+        <p class="welcome-description">
+          Ingresa el correo con el que te registraste. Te enviaremos un
+          <strong>nuevo PIN temporal</strong> para que puedas ingresar.
+        </p>
+
+        <div class="form-card">
+          <div class="dni-recap">
+            <span class="label">DNI</span>
+            <span class="value" id="recover-dni-display">—</span>
+          </div>
+
+          <div class="form-group">
+            <label for="inp-email-recover">Tu correo electrónico</label>
+            <input type="email" id="inp-email-recover" placeholder="ejemplo@correo.com" autocomplete="off" />
+            <div class="hint" id="recover-hint">Debe ser el mismo correo con el que te registraste</div>
+          </div>
+
+          <div class="btn-duo">
+            <button class="btn btn-ghost" id="btn-back-recover">← Atrás</button>
+            <button class="btn btn-primary" id="btn-send-pin">
+              Enviar PIN por correo →
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============ PIN ENVIADO (CONFIRMACIÓN) ============ -->
+    <div class="screen" id="screen-pin-sent">
+      <div class="welcome-hero">
+        <div style="font-size: 72px; margin-bottom: 20px;">📧</div>
+        <div class="eyebrow">Correo enviado</div>
+        <h1 class="small-title">Revisa tu bandeja</h1>
+
+        <div class="divider">✦</div>
+
+        <p class="welcome-description">
+          Acabamos de enviar un <strong>nuevo PIN temporal</strong> al correo
+          <strong id="sent-email-display">—</strong>
+        </p>
+
+        <div class="info-card">
+          <p>Por favor revisa tu bandeja de entrada <strong>y la carpeta de spam</strong>.</p>
+          <p style="margin-top: 10px;">Una vez dentro, podrás cambiar el PIN si lo deseas desde el menú de lecciones.</p>
+        </div>
+
+        <div style="text-align: center; margin-top: 30px;">
+          <button class="btn btn-primary" id="btn-go-login">
+            Ingresar con mi nuevo PIN →
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============ LECCIONES ============ -->
+    <div class="screen" id="screen-lessons">
+      <div class="lessons-screen">
+        <div class="header-bar">
+          <div class="user-info">
+            <span class="label">Participante</span>
+            <span class="name" id="display-name">—</span>
+          </div>
+          <div class="score-display">
+            <div class="score-box">
+              <div class="num" id="display-score">0</div>
+              <div class="lbl">Puntos</div>
+            </div>
+            <div class="score-box">
+              <div class="num" id="display-stars">⭐ 0</div>
+              <div class="lbl">Estrellas</div>
+            </div>
+            <div class="score-box">
+              <div class="num" id="display-completed">0/8</div>
+              <div class="lbl">Lecciones</div>
+            </div>
+            <button class="btn btn-ghost" id="btn-view-ranking">Ranking</button>
+            <button class="btn btn-ghost" id="btn-change-pin" title="Cambiar PIN">🔑</button>
+          </div>
+        </div>
+
+        <div class="lessons-intro">
+          <h2>Tu Camino de Fe</h2>
+          <p>Completa cada lección para desbloquear la siguiente</p>
+        </div>
+
+        <div class="lessons-grid" id="lessons-grid"></div>
+      </div>
+    </div>
+
+    <!-- ============ PREGUNTA ============ -->
+    <div class="screen" id="screen-question">
+      <div class="question-screen">
+        <div class="question-header">
+          <div class="lesson-label" id="q-lesson-label">Lección 1</div>
+          <div class="lesson-name" id="q-lesson-name">—</div>
+          <div class="lesson-stars-live" id="q-stars-live"></div>
+        </div>
+
+        <div class="progress-bar">
+          <div class="progress-fill" id="q-progress"></div>
+        </div>
+
+        <div class="question-card">
+          <div class="question-counter" id="q-counter">Pregunta 1 de 4</div>
+          <div class="question-text" id="q-text">—</div>
+          <div class="verse-ref" id="q-verse">—</div>
+          <div class="options-list" id="q-options"></div>
+          <div class="feedback" id="q-feedback"></div>
+          <div class="action-row">
+            <button class="btn btn-ghost" id="btn-back-to-lessons">← Volver</button>
+            <button class="btn btn-gold" id="btn-next-question" style="display:none;">Siguiente →</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============ LECCIÓN COMPLETA ============ -->
+    <div class="screen" id="screen-lesson-complete">
+      <div class="complete-screen">
+        <div class="complete-card">
+          <div class="stars-reveal" id="stars-reveal"></div>
+          <h2 class="complete-title" id="complete-title">¡Lección completada!</h2>
+          <p class="complete-subtitle" id="complete-subtitle">—</p>
+
+          <div class="complete-stats">
+            <div class="stat-item">
+              <div class="stat-num" id="complete-correct">0</div>
+              <div class="stat-lbl">Correctas</div>
+            </div>
+            <div class="stat-divider"></div>
+            <div class="stat-item">
+              <div class="stat-num" id="complete-points">0</div>
+              <div class="stat-lbl">Puntos</div>
+            </div>
+            <div class="stat-divider"></div>
+            <div class="stat-item">
+              <div class="stat-num" id="complete-stars">0</div>
+              <div class="stat-lbl">Estrellas</div>
+            </div>
+          </div>
+
+          <div class="complete-message" id="complete-message">—</div>
+
+          <div class="complete-question" id="continue-block">
+            <h3 id="continue-question">¿Deseas continuar con la siguiente lección?</h3>
+            <div class="complete-buttons">
+              <button class="btn btn-primary" id="btn-continue-next">
+                Sí, siguiente lección →
+              </button>
+              <button class="btn btn-ghost" id="btn-back-menu">
+                Volver al menú
+              </button>
+            </div>
+          </div>
+
+          <div class="complete-question" id="final-question" style="display:none;">
+            <h3>🎉 ¡Has completado las 8 lecciones!</h3>
+            <p style="margin: 15px 0; font-size:17px; color:var(--ink-soft); font-style:italic;">
+              Has concluido todo el curso. Ahora puedes ver tu posición en el ranking final.
+            </p>
+            <div class="complete-buttons">
+              <button class="btn btn-gold" id="btn-final-ranking">
+                Ver Ranking Final ✦
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============ RANKING ============ -->
+    <div class="screen" id="screen-results">
+      <div class="results-screen">
+        <div class="results-hero">
+          <div class="trophy">✦</div>
+          <h2 id="results-title">Tabla de los Elegidos</h2>
+          <p id="results-subtitle">Clasificación general en tiempo real</p>
+          <div class="final-score" id="results-score">0</div>
+          <p id="results-message" style="color:var(--cream); font-size:18px;">—</p>
+        </div>
+
+        <div class="ranking-section">
+          <div class="ranking-header">
+            <h3>✦ Los Elegidos ✦</h3>
+            <p>Rankings actualizados de todos los participantes</p>
+          </div>
+          <div style="overflow-x:auto;">
+            <table class="ranking-table">
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th>Nombre</th>
+                  <th>DNI</th>
+                  <th>Lecc.</th>
+                  <th>⭐</th>
+                  <th>Puntos</th>
+                </tr>
+              </thead>
+              <tbody id="ranking-body"></tbody>
+            </table>
+          </div>
+
+          <div class="btn-row">
+            <button class="btn btn-primary" id="btn-continue-lessons">← Seguir aprendiendo</button>
+            <button class="btn btn-ghost" id="btn-logout">Cerrar sesión</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============ MODAL: Cambiar PIN ============ -->
+    <div class="modal" id="modal-change-pin">
+      <div class="modal-backdrop"></div>
+      <div class="modal-card">
+        <h3 class="modal-title">Cambiar mi PIN</h3>
+        <p class="modal-subtitle">Crea un nuevo PIN de 4 dígitos</p>
+
+        <div class="form-group">
+          <label>PIN actual</label>
+          <input type="password" id="inp-current-pin" placeholder="• • • •" maxlength="4" class="pin-input" inputmode="numeric" />
+        </div>
+        <div class="form-group">
+          <label>Nuevo PIN</label>
+          <input type="password" id="inp-new-pin" placeholder="• • • •" maxlength="4" class="pin-input" inputmode="numeric" />
+        </div>
+        <div class="form-group">
+          <label>Confirma nuevo PIN</label>
+          <input type="password" id="inp-new-pin-confirm" placeholder="• • • •" maxlength="4" class="pin-input" inputmode="numeric" />
+        </div>
+
+        <div class="btn-duo">
+          <button class="btn btn-ghost" id="btn-cancel-change-pin">Cancelar</button>
+          <button class="btn btn-primary" id="btn-save-new-pin">Cambiar PIN</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="toast" id="toast"></div>
+  </div>
+
+  <script src="jsonbin-config.js"></script>
+  <script src="emailjs-config.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
